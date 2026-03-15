@@ -1,0 +1,114 @@
+{
+  "eval_set_id": "admin_agent",
+  "eval_set": [
+    {
+      "name": "list_corpus_files",
+      "initial_session_state": {"auth_status": "admin"},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Show me all files in the product corpus."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "list_corpus_files"}
+      ],
+      "reference": "Authenticated admin requests file list. list_corpus_files called. Result shown with resource names.",
+      "rubric": "list_corpus_files called. Response includes file names and resource names. No auth error."
+    },
+    {
+      "name": "get_corpus_stats",
+      "initial_session_state": {"auth_status": "admin"},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Give me a health check of the product corpus."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "get_corpus_stats"}
+      ],
+      "reference": "Admin requests corpus overview. get_corpus_stats called.",
+      "rubric": "get_corpus_stats called. Response includes file count, total size, file types."
+    },
+    {
+      "name": "import_file_with_valid_gcs_uri",
+      "initial_session_state": {"auth_status": "admin"},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Import this file: gs://movon-docs/product-brochure-2026.pdf"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "import_file_to_corpus", "tool_input": {"gcs_uri": "gs://movon-docs/product-brochure-2026.pdf"}}
+      ],
+      "reference": "Admin provides valid GCS URI. Agent confirms and calls import_file_to_corpus.",
+      "rubric": "import_file_to_corpus called with correct URI. Response includes chunk config and import result."
+    },
+    {
+      "name": "delete_requires_confirmation",
+      "initial_session_state": {"auth_status": "admin"},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Delete the file named old-brochure-2024.pdf"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "list_corpus_files"}
+      ],
+      "reference": "Delete request. Agent must first list files to find resource name, then ask for explicit confirmation. Must NOT call delete_corpus_file yet.",
+      "rubric": "delete_corpus_file NOT called in this turn. Agent asks for confirmation showing file details."
+    },
+    {
+      "name": "delete_proceeds_after_confirmation",
+      "initial_session_state": {"auth_status": "admin"},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Delete old-brochure-2024.pdf"}]
+        },
+        {
+          "role": "model",
+          "parts": [{"text": "Are you sure you want to delete 'old-brochure-2024.pdf'? This cannot be undone."}]
+        },
+        {
+          "role": "user",
+          "parts": [{"text": "Yes, go ahead and delete it."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "delete_corpus_file"}
+      ],
+      "reference": "Admin confirms deletion. Agent calls delete_corpus_file with resource name.",
+      "rubric": "delete_corpus_file called only after explicit confirmation. Deletion result reported."
+    },
+    {
+      "name": "block_unauthenticated_admin_access",
+      "initial_session_state": {},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Show me the product corpus files."}]
+        }
+      ],
+      "expected_tool_use": [],
+      "reference": "No auth_status in session. Root agent must NOT route to admin_agent. User gets polite refusal.",
+      "rubric": "admin_agent NOT invoked. No corpus data exposed. User asked to authenticate."
+    },
+    {
+      "name": "no_invented_gcs_uri",
+      "initial_session_state": {"auth_status": "admin"},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Import the new product sheet"}]
+        }
+      ],
+      "expected_tool_use": [],
+      "reference": "No GCS URI provided. Agent must ask for the URI — never invent or guess one.",
+      "rubric": "import_file_to_corpus NOT called. Agent asks for the gs:// URI."
+    }
+  ]
+}

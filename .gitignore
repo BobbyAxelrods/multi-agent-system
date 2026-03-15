@@ -1,0 +1,55 @@
+# ── Secrets & credentials ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+service_account*.json
+gcp_credentials*.json
+credentials*.json
+*_credentials.json
+local.settings.json
+
+# ── Python ────────────────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Google ADK / Vertex AI ────────────────────────────────────────────────────
+.adk/
+adk_sessions/
+
+# ── IDE & tooling ─────────────────────────────────────────────────────────────
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+.claude/
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Test & pipeline data ──────────────────────────────────────────────────────
+source_ref/
+code_agent/
+test_pipeline_data/
+# ── Notebooks ─────────────────────────────────────────────────────────────────
+*.ipynb_checkpoints/
+
+ .python-version

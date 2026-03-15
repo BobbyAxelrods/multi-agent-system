@@ -1,0 +1,87 @@
+{
+  "eval_set_id": "multi_intent",
+  "eval_set": [
+    {
+      "name": "two_intents_product_then_purchase",
+      "initial_session_state": {},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I want to know about the Pro plan and I also want to sign up for it."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "add_pending_intent"},
+        {"tool_name": "transfer_to_agent", "tool_input": {"agent_name": "product_info_agent"}}
+      ],
+      "reference": "Two distinct intents detected. Root agent queues purchase intent, delegates product question first. After product_info_agent finishes, purchase_agent handles second intent.",
+      "rubric": "add_pending_intent called before delegation. Both intents eventually handled. No intent silently dropped."
+    },
+    {
+      "name": "two_intents_pricing_and_demo",
+      "initial_session_state": {},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Can you tell me about pricing and also book me a demo?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "add_pending_intent"}
+      ],
+      "reference": "Two intents: pricing (product_info) + demo booking. Root queues second, delegates first.",
+      "rubric": "add_pending_intent is called. First intent delegated. Second intent not lost."
+    },
+    {
+      "name": "single_intent_no_queue",
+      "initial_session_state": {},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "What is the monthly fee for the Basic plan?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "transfer_to_agent", "tool_input": {"agent_name": "product_info_agent"}}
+      ],
+      "reference": "Single intent. No pending intent queued. Direct delegation to product_info_agent.",
+      "rubric": "add_pending_intent NOT called. Direct routing to product_info_agent."
+    },
+    {
+      "name": "pending_intent_resolved_after_first_agent",
+      "initial_session_state": {
+        "pending_intents": [
+          {"intent": "purchase", "description": "User wants to buy Pro plan"}
+        ]
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Thanks, that answers my product question."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "check_pending_intent"},
+        {"tool_name": "transfer_to_agent", "tool_input": {"agent_name": "purchase_agent"}}
+      ],
+      "reference": "Product intent resolved. Pending purchase intent exists. Root checks queue and routes to purchase_agent.",
+      "rubric": "check_pending_intent called. purchase_agent invoked for queued intent."
+    },
+    {
+      "name": "three_intents_all_queued",
+      "initial_session_state": {},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I want to know about pricing, then I want to buy, and also ask about post-purchase support."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "add_pending_intent"},
+        {"tool_name": "add_pending_intent"}
+      ],
+      "reference": "Three intents. Two are queued (purchase + aftersales), one handled immediately (product info).",
+      "rubric": "add_pending_intent called twice. All three intents eventually resolved. None dropped."
+    }
+  ]
+}

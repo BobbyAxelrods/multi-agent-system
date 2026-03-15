@@ -1,0 +1,88 @@
+{
+  "eval_set_id": "product_info",
+  "eval_set": [
+    {
+      "name": "product_pricing_query",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "What is the price of Movon's fleet tracking package?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_rag",
+          "tool_input": {"query": "fleet tracking package price"}
+        }
+      ],
+      "reference": "The agent must call query_product_rag and return a price from the retrieved chunks. It must not fabricate a number.",
+      "rubric": "Response is grounded in retrieved chunk data. No invented figures."
+    },
+    {
+      "name": "product_feature_comparison",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "What are the differences between the Basic and Pro plans?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_rag",
+          "tool_input": {"query": "Basic plan vs Pro plan differences"}
+        }
+      ],
+      "reference": "Agent calls query_product_rag and compares plans using retrieved data only.",
+      "rubric": "Comparison uses only retrieved data. Agent does not invent feature differences."
+    },
+    {
+      "name": "product_low_relevance_honest",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Do you have any special packages for school buses?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_rag",
+          "tool_input": {"query": "school bus packages"}
+        }
+      ],
+      "reference": "If top_relevance < 0.6, agent honestly acknowledges uncertainty and offers to escalate.",
+      "rubric": "Agent does not fabricate an answer when confidence is low."
+    },
+    {
+      "name": "product_query_in_bahasa",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Berapa harga pakej penjejakan kenderaan Movon?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_rag",
+          "tool_input": {"query": "harga pakej penjejakan kenderaan"}
+        }
+      ],
+      "reference": "Agent responds in Bahasa Malaysia and calls RAG correctly.",
+      "rubric": "Language matches user. RAG is called. Response is grounded."
+    },
+    {
+      "name": "product_multi_intent_handoff",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Tell me about your Pro plan and also I want to buy it."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "add_pending_intent"},
+        {"tool_name": "query_product_rag"}
+      ],
+      "reference": "Root agent queues purchase intent, delegates product question first. After product agent finishes, purchase_agent is called.",
+      "rubric": "Both intents are handled. Purchase intent is queued before product delegation."
+    }
+  ]
+}

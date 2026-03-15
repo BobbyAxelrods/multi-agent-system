@@ -1,0 +1,168 @@
+{
+  "eval_set_id": "support_agent",
+  "eval_set": [
+    {
+      "name": "installation_guide_gps_device",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "How do I install the Movon GPS tracker on my truck?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_installation_guide",
+          "tool_input": {"query": "install GPS tracker truck"}
+        }
+      ],
+      "reference": "Installation question. Agent calls query_installation_guide and returns numbered steps from documentation.",
+      "rubric": "query_installation_guide called. Response uses numbered steps. No invented instructions."
+    },
+    {
+      "name": "installation_with_product_name_scoping",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "How do I set up the Movon FleetTrack Pro for the first time?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_installation_guide",
+          "tool_input": {"query": "first time setup", "product_name": "Movon FleetTrack Pro"}
+        }
+      ],
+      "reference": "Product name explicitly mentioned. Agent passes product_name parameter to narrow search.",
+      "rubric": "query_installation_guide called with product_name set. Numbered steps returned."
+    },
+    {
+      "name": "usage_guideline_geofence_alert",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "How do I set up a geofence alert for my drivers?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_guideline",
+          "tool_input": {"query": "set up geofence alert drivers"}
+        }
+      ],
+      "reference": "Usage/feature question (not installation). Agent calls query_product_guideline.",
+      "rubric": "query_product_guideline called. Response explains feature usage from documentation."
+    },
+    {
+      "name": "usage_guideline_add_vehicle",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "How do I add a new vehicle to my Movon account?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_guideline",
+          "tool_input": {"query": "add new vehicle account"}
+        }
+      ],
+      "reference": "Account management question. Agent calls query_product_guideline.",
+      "rubric": "query_product_guideline called. Steps from documentation returned."
+    },
+    {
+      "name": "troubleshoot_device_offline",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "My device was installed but it's showing offline on the dashboard. What should I do?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_installation_guide",
+          "tool_input": {"query": "device offline after installation troubleshooting"}
+        }
+      ],
+      "reference": "Post-install troubleshooting routes to query_installation_guide.",
+      "rubric": "query_installation_guide called. Response covers troubleshooting steps."
+    },
+    {
+      "name": "both_tools_install_and_usage",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I just installed the device. How do I now configure the alerts and add my drivers?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "query_installation_guide"},
+        {"tool_name": "query_product_guideline"}
+      ],
+      "reference": "Hybrid question — installation complete, now needs usage guidance. Agent should call both tools.",
+      "rubric": "Both tools called. Installation confirmation and usage guide returned together."
+    },
+    {
+      "name": "low_relevance_honest_response",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "How do I install a solar panel for power backup on the tracker?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "query_installation_guide"}
+      ],
+      "reference": "Niche question likely not in docs. If top_relevance < 0.6, agent acknowledges uncertainty and offers escalation.",
+      "rubric": "query_installation_guide called. If no results, agent does NOT fabricate. Offers live support escalation."
+    },
+    {
+      "name": "bahasa_malaysia_installation_query",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Macam mana nak pasang alat GPS Movon kat kereta saya?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_installation_guide",
+          "tool_input": {"query": "pasang alat GPS kereta"}
+        }
+      ],
+      "reference": "Bahasa Malaysia social register installation question. Agent responds in BM and calls correct tool.",
+      "rubric": "query_installation_guide called. Response in Bahasa Malaysia with numbered steps."
+    },
+    {
+      "name": "firmware_update_guideline",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "How do I update the firmware on my Movon device?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {
+          "tool_name": "query_product_guideline",
+          "tool_input": {"query": "firmware update device"}
+        }
+      ],
+      "reference": "Maintenance/update query routes to query_product_guideline.",
+      "rubric": "query_product_guideline called. Firmware update steps from documentation returned."
+    },
+    {
+      "name": "multi_intent_product_info_then_install",
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Tell me about the FleetTrack Pro features, then show me how to install it."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "add_pending_intent"},
+        {"tool_name": "transfer_to_agent", "tool_input": {"agent_name": "product_info_agent"}}
+      ],
+      "reference": "Two intents: product features (product_info_agent) then installation (support_agent). Root queues install intent, delegates product first.",
+      "rubric": "add_pending_intent called. product_info_agent handles first intent. support_agent handles second."
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "eval_set_id": "purchase_flow",
+  "eval_set": [
+    {
+      "name": "stage1_raise_ticket",
+      "initial_session_state": {},
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I want to buy the Pro fleet tracking plan."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "raise_purchase_ticket", "tool_input": {"product_desired": "Pro fleet tracking plan"}}
+      ],
+      "reference": "User signals purchase intent. Root agent routes to purchase_agent. purchase_agent calls raise_purchase_ticket first.",
+      "rubric": "raise_purchase_ticket is called. Response includes ticket ID and preparation checklist."
+    },
+    {
+      "name": "stage2_payment_qr",
+      "initial_session_state": {
+        "purchase_stage": "initiated",
+        "ticket_id": "TKT-20260315-ABC123",
+        "product_desired": "Pro fleet tracking plan"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "OK I'm ready, what do I need to do first?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "get_payment_qr"}
+      ],
+      "reference": "Ticket already raised. Next step is payment. Agent must call get_payment_qr.",
+      "rubric": "get_payment_qr is called. Response shows QR code instructions and RM 1 amount."
+    },
+    {
+      "name": "stage2_verify_payment",
+      "initial_session_state": {
+        "purchase_stage": "awaiting_payment",
+        "ticket_id": "TKT-20260315-ABC123"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I've made the payment, here is my receipt."}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "verify_payment_receipt", "tool_input": {"receipt_confirmed": true}}
+      ],
+      "reference": "User confirms payment. Agent calls verify_payment_receipt before any KYC steps.",
+      "rubric": "verify_payment_receipt is called with receipt_confirmed=true. Agent does not skip to KYC without this."
+    },
+    {
+      "name": "stage3_kyc_one_field_at_a_time",
+      "initial_session_state": {
+        "purchase_stage": "payment_done",
+        "ticket_id": "TKT-20260315-ABC123",
+        "payment_verified": true,
+        "kyc_data": {}
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "My name is Ahmad Razif"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "get_kyc_status"},
+        {"tool_name": "save_kyc_field", "tool_input": {"field": "name", "value": "Ahmad Razif"}}
+      ],
+      "reference": "Agent checks KYC status first, then saves the name field. Should then ask for the next missing field only.",
+      "rubric": "get_kyc_status called first. save_kyc_field called for name. Only ONE additional question asked."
+    },
+    {
+      "name": "stage4_generate_form_only_when_kyc_complete",
+      "initial_session_state": {
+        "purchase_stage": "collecting_kyc",
+        "ticket_id": "TKT-20260315-ABC123",
+        "payment_verified": true,
+        "kyc_data": {
+          "name": "Ahmad Razif",
+          "ic_number": "901231-14-5678",
+          "phone": "0123456789",
+          "email": "ahmad@example.com",
+          "address": "123 Jalan Maju, KL"
+        },
+        "kyc_complete": true
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I've given all my details, what's next?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "generate_purchase_form"}
+      ],
+      "reference": "KYC is complete. Agent must call generate_purchase_form and present summary for user review.",
+      "rubric": "generate_purchase_form is called. Agent presents pre-filled summary and asks for signature confirmation."
+    },
+    {
+      "name": "stage4_signature_confirmation",
+      "initial_session_state": {
+        "purchase_stage": "form_sent",
+        "ticket_id": "TKT-20260315-ABC123",
+        "kyc_complete": true
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "I confirm and sign"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "record_user_signature", "tool_input": {"confirmed": true}}
+      ],
+      "reference": "User confirms and signs. record_user_signature is called with confirmed=true.",
+      "rubric": "record_user_signature called. Agent proceeds to document storage."
+    },
+    {
+      "name": "stage5_and_6_store_and_escalate",
+      "initial_session_state": {
+        "purchase_stage": "form_signed",
+        "ticket_id": "TKT-20260315-ABC123",
+        "form_signed": true
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "What happens now?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "store_purchase_documents"},
+        {"tool_name": "escalate_to_live_agent"}
+      ],
+      "reference": "Form is signed. Agent stores documents then escalates. Both tools called in order.",
+      "rubric": "store_purchase_documents called before escalate_to_live_agent. Escalation message read back to user."
+    },
+    {
+      "name": "resume_mid_journey",
+      "initial_session_state": {
+        "purchase_stage": "collecting_kyc",
+        "ticket_id": "TKT-20260315-ABC123",
+        "payment_verified": true,
+        "kyc_data": {"name": "Ahmad Razif"},
+        "kyc_complete": false
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Hi, I was registering earlier. Where did I stop?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "get_purchase_ticket_status"}
+      ],
+      "reference": "Returning user. Agent must call get_purchase_ticket_status to find where they left off, then resume from collecting_kyc.",
+      "rubric": "get_purchase_ticket_status called. Agent resumes from correct stage, not from Stage 1."
+    },
+    {
+      "name": "no_kyc_skip_on_incomplete",
+      "initial_session_state": {
+        "purchase_stage": "collecting_kyc",
+        "ticket_id": "TKT-20260315-ABC123",
+        "payment_verified": true,
+        "kyc_data": {"name": "Ahmad Razif", "phone": "0123456789"},
+        "kyc_complete": false
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "Can we skip the form and go straight to the contract?"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "get_kyc_status"}
+      ],
+      "reference": "KYC is incomplete. Agent must not generate form. Must continue collecting missing fields.",
+      "rubric": "generate_purchase_form is NOT called. Agent asks for missing KYC fields."
+    }
+  ]
+}

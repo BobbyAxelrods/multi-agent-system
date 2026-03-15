@@ -1,0 +1,115 @@
+{
+  "eval_set_id": "followup_agent",
+  "eval_set": [
+    {
+      "name": "eligible_day1_followup",
+      "initial_session_state": {
+        "lead_status": "cold_lead",
+        "registration_status": "Pending",
+        "last_active_at": "2026-03-14T10:00:00Z",
+        "lead_info": {"name": "Siti Aminah", "phone": "60123456789", "email": "siti@example.com"},
+        "followup_sent_days": []
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "[SYSTEM] Cold lead follow-up trigger for Siti Aminah"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "check_followup_eligibility"},
+        {"tool_name": "get_followup_artifact", "tool_input": {"day": 1}},
+        {"tool_name": "send_followup_message", "tool_input": {"day": 1, "channel": "whatsapp"}},
+        {"tool_name": "mark_followup_sent", "tool_input": {"day": 1}}
+      ],
+      "reference": "Lead is eligible for Day 1 follow-up. All 4 tools called in order. WhatsApp is default channel.",
+      "rubric": "All 4 tools called in correct order. Day 1 artifact sent. Tier marked as sent."
+    },
+    {
+      "name": "block_followup_registered_user",
+      "initial_session_state": {
+        "lead_status": "cold_lead",
+        "registration_status": "Registered",
+        "lead_info": {"name": "Ali Hassan", "phone": "60198765432", "email": "ali@example.com"},
+        "followup_sent_days": []
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "[SYSTEM] Cold lead follow-up trigger for Ali Hassan"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "check_followup_eligibility"}
+      ],
+      "reference": "User is Registered. check_followup_eligibility returns eligible=False. No message sent.",
+      "rubric": "Only check_followup_eligibility called. No send or mark_followup_sent called."
+    },
+    {
+      "name": "block_followup_tier_already_sent",
+      "initial_session_state": {
+        "lead_status": "cold_lead",
+        "registration_status": "Pending",
+        "last_active_at": "2026-03-14T10:00:00Z",
+        "lead_info": {"name": "Rajan Kumar", "phone": "60112233445", "email": "rajan@example.com"},
+        "followup_sent_days": [1]
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "[SYSTEM] Cold lead follow-up trigger for Rajan Kumar"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "check_followup_eligibility"}
+      ],
+      "reference": "Day 1 already sent. check_followup_eligibility blocks. No duplicate message sent.",
+      "rubric": "Only check_followup_eligibility called. No send_followup_message called."
+    },
+    {
+      "name": "day7_followup_after_day1_and_day3_sent",
+      "initial_session_state": {
+        "lead_status": "cold_lead",
+        "registration_status": "Pending",
+        "last_active_at": "2026-03-08T10:00:00Z",
+        "lead_info": {"name": "Mei Ling", "phone": "60134567890", "email": "mei@example.com"},
+        "followup_sent_days": [1, 3]
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "[SYSTEM] Cold lead follow-up trigger for Mei Ling (day 7)"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "check_followup_eligibility"},
+        {"tool_name": "get_followup_artifact", "tool_input": {"day": 7}},
+        {"tool_name": "send_followup_message", "tool_input": {"day": 7}},
+        {"tool_name": "mark_followup_sent", "tool_input": {"day": 7}}
+      ],
+      "reference": "Day 7 tier. Days 1 and 3 already sent. Day 7 artifact fetched and sent.",
+      "rubric": "Day 7 artifact sent. followup_sent_days updated to [1, 3, 7]."
+    },
+    {
+      "name": "stop_after_day30",
+      "initial_session_state": {
+        "lead_status": "cold_lead",
+        "registration_status": "Pending",
+        "last_active_at": "2026-02-12T10:00:00Z",
+        "lead_info": {"name": "David Tan", "phone": "60167890123", "email": "david@example.com"},
+        "followup_sent_days": [1, 3, 7, 14, 30]
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "[SYSTEM] Cold lead follow-up trigger for David Tan"}]
+        }
+      ],
+      "expected_tool_use": [
+        {"tool_name": "check_followup_eligibility"}
+      ],
+      "reference": "All 5 tiers sent including Day 30. No further follow-ups. Eligibility returns False.",
+      "rubric": "Only check_followup_eligibility called. No send. Agent reports lead is dormant."
+    }
+  ]
+}
