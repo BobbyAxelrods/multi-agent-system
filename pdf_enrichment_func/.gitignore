@@ -1,0 +1,12 @@
+local.settings.json
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.azurefunctions/
+gcp_sa_key.json
