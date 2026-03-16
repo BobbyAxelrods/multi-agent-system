@@ -14,7 +14,7 @@ from google.adk.memory import InMemoryMemoryService
 
 from utils.llm_model import get_llm_model
 from tools.prompt import SALES_AGENT_INSTRUCTION
-from plugins.language_plugin import enforce_language_callback
+# from plugins.language_plugin import enforce_language_callback
 from tools.multi_intent import add_pending_intent, get_pending_tasks, clear_pending_tasks
 from tools.save_memory import save_memory_callback
 from sub_agent.product_info_agent import product_info_agent
@@ -42,6 +42,6 @@ root_agent = Agent(
         followup_agent,
         admin_agent,
     ],
-    before_model_callback=enforce_language_callback,
+    # before_model_callback=enforce_language_callback,
     after_agent_callback=save_memory_callback,
 )
